@@ -23,6 +23,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate site scripts
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">\\s*(.*?)\\s*</script>', html, re.S)
+          if not match:
+              raise SystemExit("Missing cloud gallery module script")
+          Path("/tmp/christmas-tree.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/christmas-tree.mjs
+          node --check supabase-config.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
