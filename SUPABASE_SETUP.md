@@ -14,7 +14,7 @@ The site is hosted on GitHub Pages. Supabase provides shared photo storage and o
 ## Setup steps
 
 1. Create a Supabase project at https://supabase.com/dashboard. Choose a region near most viewers.
-2. In Authentication > Users, create the gallery owner user with an email and a strong password. Do not create public sign-up for visitors.
+2. In Authentication > Settings, disable public sign-ups (new user registration). Then in Authentication > Users, create the single gallery owner user with an email and a strong password.
 3. Copy that user's UUID from the Users list.
 4. Open SQL Editor, paste supabase-setup.sql, replace every YOUR_ADMIN_USER_UUID with the owner UUID, and run it.
 5. Open Project Settings > API Keys (or the project's Connect dialog). Copy the Project URL and the Publishable key (starts with sb_publishable_). Older projects may show an anon key; it is also a browser-safe key when RLS is correctly configured.
