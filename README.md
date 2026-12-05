@@ -17,3 +17,7 @@
 
 网站地址：
 https://jiasiyu30-ai.github.io/christmas-tree-v17.6/
+
+## Deployment
+
+GitHub Pages is deployed automatically from the `main` branch using the workflow in `.github/workflows/deploy.yml`.
