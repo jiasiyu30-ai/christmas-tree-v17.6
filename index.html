@@ -200,6 +200,7 @@ h1 em{font-weight:400;color:#d6b675}
     <div id="loginError" role="alert"></div>
   </form>
 </div>
+<script src="./supabase-config.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.102.0";
 
@@ -327,7 +328,7 @@ const supabase = CONFIG_READY ? createClient(CONFIG.url, CONFIG.publishableKey) 
     let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
     let extension="webp";
     let contentType="image/webp";
-    if(!blob){
+    if(!blob || blob.type!=="image/webp"){
       blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.84));
       extension="jpg";
       contentType="image/jpeg";
