@@ -91,6 +91,26 @@ h1 em{font-weight:400;color:#d6b675}
 @media(max-width:760px){.site{padding:18px 16px}.top-note{display:none}.layout{display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:30px}.intro{text-align:center;padding:0}.eyebrow{margin-bottom:10px}h1{font-size:44px;margin-bottom:12px}.intro-copy,.small-note{max-width:440px;margin-left:auto;margin-right:auto}.intro-copy{font-size:12px}.rule{margin:15px auto}.small-note{font-size:13px}.stage{width:100%;order:2}.tree-wrap{width:min(100%,520px);height:620px;min-height:0;max-height:none}.side-panel{width:min(100%,520px);order:3;margin:0 0 20px}.footer{font-size:9px}.photo-card{width:74px;height:98px;padding:5px 5px 15px}.frame-photo{height:68px}.caption{font-size:7px}}
 @media(max-width:390px){.tree-wrap{height:540px}.photo-card{width:65px;height:88px}.frame-photo{height:59px}.star{font-size:46px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.hidden{display:none!important}
+.cloud-status{font-size:10px;line-height:1.6;color:#a7b8a9;margin:12px 0 0;min-height:16px}
+.admin-actions{display:flex;gap:8px;margin-top:10px}
+.admin-actions .tool-btn{flex:1}
+#adminModal[hidden]{display:none}
+#adminModal{position:fixed;z-index:30;inset:0;background:rgba(2,8,5,.84);backdrop-filter:blur(12px);display:grid;place-items:center;padding:20px}
+.admin-dialog{width:min(100%,390px);padding:26px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#173b2a,#0a1c14);box-shadow:0 25px 80px rgba(0,0,0,.55)}
+.admin-dialog h2{font:400 28px Georgia,serif;margin:0 0 8px;color:#f2e8d1}
+.admin-dialog p{font-size:12px;line-height:1.7;color:#a8b8a9;margin:0 0 18px}
+.admin-dialog label{display:block;font-size:11px;color:#d9c99f;margin:12px 0 6px}
+.admin-dialog input{width:100%;padding:12px 13px;border:1px solid rgba(219,201,157,.25);border-radius:8px;background:rgba(0,0,0,.22);color:#f5ecd9;font:inherit;outline:none}
+.admin-dialog input:focus{border-color:#d9b56d}
+.admin-dialog-actions{display:flex;gap:9px;margin-top:18px}
+.admin-dialog-actions button{flex:1}
+#loginError{min-height:16px;color:#f0a18b;font-size:11px;margin-top:10px}
+.lightbox-actions{display:flex;gap:10px;justify-content:center;padding:8px 0 2px}
+.lightbox-actions button{border:1px solid rgba(121,97,59,.35);border-radius:7px;background:#e7dcc4;color:#59472e;padding:8px 14px;font:inherit;font-size:11px;cursor:pointer}
+.lightbox-actions button:last-child{color:#8d3c2c}
+
 </style>
 </head>
 <body>
@@ -131,28 +151,66 @@ h1 em{font-weight:400;color:#d6b675}
   <aside class="side-panel">
     <p class="panel-kicker">Your Christmas corner</p>
     <h2 class="panel-title">Hang your memories</h2>
-    <p class="panel-copy">Add up to eight favourite photos. Each one becomes a little keepsake hanging among the lights.</p>
-    <button class="primary-btn" id="uploadBtn" type="button"><span>＋</span> Add your photos</button>
-    <input id="photoInput" type="file" accept="image/*" multiple>
+    <p class="panel-copy">Your shared Christmas gallery. The owner can add and manage photos; everyone else can enjoy the memories.</p>
+    <button class="primary-btn hidden" id="uploadBtn" type="button"><span>＋</span> Add your photos</button>
+    <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple>
     <div class="tool-grid">
       <button class="tool-btn" id="scatterBtn" type="button" aria-pressed="false">✧ &nbsp; Let it sparkle</button>
       <button class="tool-btn" id="lightsBtn" type="button" aria-pressed="false">☼ &nbsp; Lights on</button>
       <button class="tool-btn" id="snowBtn" type="button" aria-pressed="true">❄ &nbsp; Snowfall on</button>
-      <button class="tool-btn" id="clearBtn" type="button">↺ &nbsp; Clear photos</button>
+      <button class="tool-btn hidden" id="clearBtn" type="button">↺ &nbsp; Clear gallery</button>
     </div>
+    <div class="admin-actions">
+      <button class="tool-btn" id="loginBtn" type="button">♙ &nbsp; Admin sign in</button>
+      <button class="tool-btn hidden" id="logoutBtn" type="button">↪ &nbsp; Sign out</button>
+    </div>
+    <div class="cloud-status" id="cloudStatus" role="status">Connecting to the shared gallery…</div>
     <div class="photo-count"><span>Memories on the tree</span><strong id="photoCount">0 / 8</strong></div>
     <div class="privacy">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
-      <span>Your photos stay on this device. They are not uploaded or stored online. Refreshing the page clears the photo selections.</span>
+      <span>This is a public shared gallery: visitors can view its photos. Only the signed-in gallery owner can upload or remove them.</span>
     </div>
   </aside>
 </main>
 <footer class="footer"><span>Made for the moments that matter</span><span>With a little wonder ✦</span></footer>
 </div>
 <div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo preview">
-  <div class="lightbox-inner"><button class="close-lightbox" id="closeLightbox" type="button" aria-label="Close">×</button><img id="lightboxImage" alt="Selected memory"><div class="lightbox-caption">A little moment to keep</div></div>
+  <div class="lightbox-inner">
+    <button class="close-lightbox" id="closeLightbox" type="button" aria-label="Close">×</button>
+    <img id="lightboxImage" alt="Selected memory">
+    <div class="lightbox-caption">A little moment to keep</div>
+    <div class="lightbox-actions hidden" id="lightboxAdminActions">
+      <button id="replacePhotoBtn" type="button">Replace photo</button>
+      <button id="deletePhotoBtn" type="button">Delete photo</button>
+    </div>
+  </div>
 </div>
-<script>
+<div id="adminModal" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <form class="admin-dialog" id="adminForm">
+    <h2 id="adminTitle">Welcome back</h2>
+    <p>Sign in with the gallery owner account to add, replace or remove photos. Visitor accounts and public sign-ups are not enabled.</p>
+    <label for="adminEmail">Email</label>
+    <input id="adminEmail" type="email" autocomplete="username" required>
+    <label for="adminPassword">Password</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" required>
+    <div class="admin-dialog-actions">
+      <button class="primary-btn" type="submit" id="loginSubmit">Sign in</button>
+      <button class="tool-btn" type="button" id="cancelAdminLogin">Cancel</button>
+    </div>
+    <div id="loginError" role="alert"></div>
+  </form>
+</div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.102.0";
+
+const CONFIG = window.CHRISTMAS_SUPABASE_CONFIG || {};
+const BUCKET = "christmas-photos";
+const TABLE = "christmas_photos";
+const CONFIG_READY = Boolean(CONFIG.url && CONFIG.publishableKey &&
+  !String(CONFIG.url).includes("YOUR_PROJECT") &&
+  !String(CONFIG.publishableKey).includes("REPLACE_ME"));
+const supabase = CONFIG_READY ? createClient(CONFIG.url, CONFIG.publishableKey) : null;
+
 (function(){
   const photoPositions=[
     {x:"31%",y:"31%",r:"-7deg",dx:"-28px",dy:"-24px"},
@@ -171,9 +229,215 @@ h1 em{font-weight:400;color:#d6b675}
   const treeWrap=document.getElementById("treeWrap");
   const lightbox=document.getElementById("lightbox");
   const lightboxImage=document.getElementById("lightboxImage");
+  const lightboxAdminActions=document.getElementById("lightboxAdminActions");
+  const cloudStatus=document.getElementById("cloudStatus");
+  const uploadBtn=document.getElementById("uploadBtn");
+  const loginBtn=document.getElementById("loginBtn");
+  const logoutBtn=document.getElementById("logoutBtn");
+  const clearBtn=document.getElementById("clearBtn");
+  const adminModal=document.getElementById("adminModal");
+  const adminForm=document.getElementById("adminForm");
+  const loginError=document.getElementById("loginError");
+  let session=null;
+  let currentSlotIndex=null;
+  let pendingReplaceSlot=null;
   let snowEnabled=true;
   let lightsEnabled=true;
   let scattered=false;
+
+  function setStatus(message,isError){
+    cloudStatus.textContent=message;
+    cloudStatus.style.color=isError?"#f0a18b":"#a7b8a9";
+  }
+  function updateAdminUi(){
+    const signedIn=Boolean(session);
+    uploadBtn.classList.toggle("hidden",!signedIn);
+    loginBtn.classList.toggle("hidden",signedIn || !supabase);
+    logoutBtn.classList.toggle("hidden",!signedIn);
+    clearBtn.classList.toggle("hidden",!signedIn);
+    lightboxAdminActions.classList.toggle("hidden",!signedIn || currentSlotIndex===null || !slots[currentSlotIndex]?.objectPath);
+  }
+  function updateCount(){
+    const count=slots.filter(s=>s.objectPath).length;
+    photoCount.textContent=count+" / 8";
+  }
+  function placeholderSvg(){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 20"/></svg>';
+  }
+  function setSlotPhoto(slot,row){
+    slot.objectPath=row.object_path;
+    slot.url=supabase.storage.from(BUCKET).getPublicUrl(row.object_path).data.publicUrl;
+    const img=document.createElement("img");
+    img.src=slot.url;
+    img.alt="Shared Christmas memory";
+    img.loading="lazy";
+    slot.frame.replaceChildren(img);
+    slot.caption.textContent=row.caption || "A KEEPSAKE";
+    slot.card.setAttribute("aria-label","View shared photo");
+  }
+  function clearSlotPhoto(slot){
+    slot.objectPath=null;
+    slot.url=null;
+    slot.frame.innerHTML=placeholderSvg();
+    slot.caption.textContent="YOUR MEMORY";
+    slot.card.setAttribute("aria-label","Empty photo frame");
+  }
+  async function loadGallery(){
+    if(!supabase){
+      setStatus("Cloud setup needed: add your Supabase project URL and publishable key.",true);
+      return;
+    }
+    setStatus("Loading shared memories…");
+    const {data,error}=await supabase.from(TABLE).select("slot,object_path,caption").order("slot");
+    if(error){
+      setStatus("Gallery setup is incomplete. Check the Supabase SQL setup and public read policy.",true);
+      console.error(error);
+      return;
+    }
+    slots.forEach(clearSlotPhoto);
+    (data||[]).forEach(row=>{
+      const slot=slots[row.slot-1];
+      if(slot)setSlotPhoto(slot,row);
+    });
+    updateCount();
+    setStatus("Shared gallery is live · "+(data||[]).length+" memories");
+  }
+  function openLogin(){
+    if(!supabase){
+      setStatus("Cloud storage setup is not connected yet. Finish the Supabase setup first.",true);
+      return;
+    }
+    loginError.textContent="";
+    adminModal.hidden=false;
+    document.getElementById("adminEmail").focus();
+  }
+  function closeLogin(){adminModal.hidden=true;adminForm.reset();loginError.textContent="";}
+  async function compressImage(file){
+    if(!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
+    let bitmap;
+    try{bitmap=await createImageBitmap(file);}catch(e){throw new Error("This image could not be opened. Please try a JPG, PNG or WebP file.");}
+    const maxSide=1800;
+    const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    bitmap.close?.();
+    let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+    let extension="webp";
+    let contentType="image/webp";
+    if(!blob){
+      blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.84));
+      extension="jpg";
+      contentType="image/jpeg";
+    }
+    if(!blob)throw new Error("Image compression failed.");
+    if(blob.size>5*1024*1024)throw new Error("This image is still larger than 5 MB after compression.");
+    return {blob,extension,contentType};
+  }
+  async function uploadToSlot(file,slot){
+    const converted=await compressImage(file);
+    const path="gallery/slot-"+slot.number+"-"+crypto.randomUUID()+"."+converted.extension;
+    const {error:uploadError}=await supabase.storage.from(BUCKET).upload(path,converted.blob,{
+      contentType:converted.contentType,
+      cacheControl:"3600",
+      upsert:false
+    });
+    if(uploadError)throw uploadError;
+    const oldPath=slot.objectPath;
+    const {error:rowError}=await supabase.from(TABLE).upsert({
+      slot:slot.number,
+      object_path:path,
+      caption:"A KEEPSAKE",
+      updated_at:new Date().toISOString()
+    },{onConflict:"slot"});
+    if(rowError){
+      await supabase.storage.from(BUCKET).remove([path]);
+      throw rowError;
+    }
+    if(oldPath){
+      const {error:removeError}=await supabase.storage.from(BUCKET).remove([oldPath]);
+      if(removeError)console.warn("Old photo cleanup failed:",removeError);
+    }
+  }
+  async function handleFiles(event){
+    const files=Array.from(event.target.files||[]);
+    event.target.value="";
+    if(!files.length)return;
+    if(!session){openLogin();return;}
+    let targets=[];
+    if(pendingReplaceSlot!==null){
+      targets=[slots[pendingReplaceSlot],...slots.filter((s,i)=>i!==pendingReplaceSlot&&!s.objectPath)];
+    }else{
+      targets=slots.filter(s=>!s.objectPath);
+    }
+    pendingReplaceSlot=null;
+    if(files.length>targets.length){
+      const replaceAll=confirm("There are not enough empty frames. Replace photos starting from the first frame?");
+      if(!replaceAll)return;
+      targets=slots;
+    }
+    const count=Math.min(files.length,targets.length);
+    if(count===0){setStatus("All eight frames are full. Select a photo and choose Replace photo.",true);return;}
+    uploadBtn.disabled=true;
+    uploadBtn.innerHTML="<span>…</span> Uploading";
+    try{
+      for(let i=0;i<count;i++){
+        setStatus("Uploading photo "+(i+1)+" of "+count+"…");
+        await uploadToSlot(files[i],targets[i]);
+      }
+      await loadGallery();
+      setStatus(count+" photo(s) saved to the shared cloud gallery.");
+    }catch(error){
+      console.error(error);
+      setStatus("Upload failed: "+(error.message||"Please check your connection and storage permissions."),true);
+      await loadGallery();
+    }finally{
+      uploadBtn.disabled=false;
+      uploadBtn.innerHTML="<span>＋</span> Add your photos";
+    }
+  }
+  async function deleteSlot(index){
+    const slot=slots[index];
+    if(!slot?.objectPath||!session)return;
+    if(!confirm("Delete this photo from the shared gallery?"))return;
+    setStatus("Deleting photo…");
+    const {error:storageError}=await supabase.storage.from(BUCKET).remove([slot.objectPath]);
+    if(storageError){setStatus("Could not delete the image file. Check Storage delete permissions.",true);return;}
+    const {error:rowError}=await supabase.from(TABLE).delete().eq("slot",slot.number);
+    if(rowError){setStatus("The image file was removed, but its gallery record could not be deleted.",true);return;}
+    closeLightbox();
+    await loadGallery();
+  }
+  async function clearGallery(){
+    if(!session)return;
+    if(!confirm("Remove all photos from the shared Christmas tree? This cannot be undone."))return;
+    setStatus("Clearing shared gallery…");
+    const {data,error}=await supabase.from(TABLE).select("object_path");
+    if(error){setStatus("Could not read the gallery records.",true);return;}
+    const paths=(data||[]).map(row=>row.object_path).filter(Boolean);
+    if(paths.length){
+      const {error:removeError}=await supabase.storage.from(BUCKET).remove(paths);
+      if(removeError){setStatus("Could not remove the cloud images. Check Storage delete permissions.",true);return;}
+    }
+    const {error:deleteError}=await supabase.from(TABLE).delete().gte("slot",1);
+    if(deleteError){setStatus("Images were removed, but gallery records could not be cleared.",true);return;}
+    await loadGallery();
+  }
+  function openLightbox(index){
+    currentSlotIndex=index;
+    lightboxImage.src=slots[index].url;
+    lightbox.hidden=false;
+    updateAdminUi();
+  }
+  function closeLightbox(){
+    lightbox.hidden=true;
+    lightboxImage.removeAttribute("src");
+    currentSlotIndex=null;
+    updateAdminUi();
+  }
+
   photoPositions.forEach((p,i)=>{
     const card=document.createElement("button");
     card.type="button";
@@ -183,60 +447,61 @@ h1 em{font-weight:400;color:#d6b675}
     card.style.setProperty("--rot",p.r);
     card.style.setProperty("--dx",p.dx);
     card.style.setProperty("--dy",p.dy);
-    card.setAttribute("aria-label","Add or view photo "+(i+1));
+    card.setAttribute("aria-label","Empty photo frame");
     const frame=document.createElement("span");
     frame.className="frame-photo";
-    frame.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 20"/></svg>';
+    frame.innerHTML=placeholderSvg();
     const caption=document.createElement("span");
     caption.className="caption";
     caption.textContent="YOUR MEMORY";
     card.append(frame,caption);
+    const slot={number:i+1,card,frame,caption,url:null,objectPath:null};
     card.addEventListener("click",()=>{
-      if(card._url){
-        lightboxImage.src=card._url;
-        lightbox.hidden=false;
-      }else{
-        photoInput.click();
-      }
+      if(slot.url){openLightbox(i);}
+      else if(session){pendingReplaceSlot=i;photoInput.click();}
     });
     layer.appendChild(card);
-    slots.push({card,frame,caption,url:null});
+    slots.push(slot);
   });
-  function updateCount(){
-    const count=slots.filter(s=>s.url).length;
-    photoCount.textContent=count+" / 8";
-  }
-  document.getElementById("uploadBtn").addEventListener("click",()=>photoInput.click());
-  photoInput.addEventListener("change",event=>{
-    const files=Array.from(event.target.files||[]).filter(f=>f.type.startsWith("image/"));
-    if(!files.length)return;
-    let next=0;
-    files.forEach(file=>{
-      while(next<slots.length && slots[next].url)next++;
-      if(next>=slots.length)return;
-      const slot=slots[next++];
-      if(slot.url)URL.revokeObjectURL(slot.url);
-      slot.url=URL.createObjectURL(file);
-      slot.card._url=slot.url;
-      const img=document.createElement("img");
-      img.src=slot.url;
-      img.alt="Christmas memory";
-      slot.frame.replaceChildren(img);
-      slot.caption.textContent="A KEEPSAKE";
-      slot.card.setAttribute("aria-label","View photo memory");
-    });
-    updateCount();
-    photoInput.value="";
+
+  uploadBtn.addEventListener("click",()=>{pendingReplaceSlot=null;photoInput.click();});
+  photoInput.addEventListener("change",handleFiles);
+  loginBtn.addEventListener("click",openLogin);
+  document.getElementById("cancelAdminLogin").addEventListener("click",closeLogin);
+  adminModal.addEventListener("click",event=>{if(event.target===adminModal)closeLogin();});
+  adminForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!supabase)return;
+    const submit=document.getElementById("loginSubmit");
+    submit.disabled=true;
+    loginError.textContent="";
+    const email=document.getElementById("adminEmail").value.trim();
+    const password=document.getElementById("adminPassword").value;
+    const {data,error}=await supabase.auth.signInWithPassword({email,password});
+    submit.disabled=false;
+    if(error){loginError.textContent="Sign-in failed. Check the email and password.";return;}
+    session=data.session;
+    updateAdminUi();
+    closeLogin();
+    setStatus("Signed in. You can now manage the shared gallery.");
   });
-  document.getElementById("clearBtn").addEventListener("click",()=>{
-    slots.forEach((slot)=>{
-      if(slot.url)URL.revokeObjectURL(slot.url);
-      slot.url=null;slot.card._url=null;
-      slot.frame.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 20"/></svg>';
-      slot.caption.textContent="YOUR MEMORY";
-      slot.card.setAttribute("aria-label","Add or view photo");
-    });
-    updateCount();
+  logoutBtn.addEventListener("click",async()=>{
+    if(!supabase)return;
+    const {error}=await supabase.auth.signOut();
+    if(error){setStatus("Sign-out failed. Please try again.",true);return;}
+    session=null;
+    updateAdminUi();
+    setStatus("Signed out. The gallery is now in visitor mode.");
+  });
+  clearBtn.addEventListener("click",clearGallery);
+  document.getElementById("replacePhotoBtn").addEventListener("click",()=>{
+    if(currentSlotIndex===null)return;
+    pendingReplaceSlot=currentSlotIndex;
+    closeLightbox();
+    photoInput.click();
+  });
+  document.getElementById("deletePhotoBtn").addEventListener("click",()=>{
+    if(currentSlotIndex!==null)deleteSlot(currentSlotIndex);
   });
   document.getElementById("scatterBtn").addEventListener("click",event=>{
     scattered=!scattered;
@@ -255,10 +520,10 @@ h1 em{font-weight:400;color:#d6b675}
     event.currentTarget.setAttribute("aria-pressed",String(snowEnabled));
     event.currentTarget.innerHTML=snowEnabled?"❄ &nbsp; Snowfall on":"❄ &nbsp; Snowfall off";
   });
-  function closeLightbox(){lightbox.hidden=true;lightboxImage.removeAttribute("src");}
   document.getElementById("closeLightbox").addEventListener("click",closeLightbox);
   lightbox.addEventListener("click",event=>{if(event.target===lightbox)closeLightbox();});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeLightbox();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeLightbox();closeLogin();}});
+
   const bulbBox=document.getElementById("bulbs");
   for(let i=0;i<56;i++){
     const y=18+Math.random()*67;
@@ -308,6 +573,24 @@ h1 em{font-weight:400;color:#d6b675}
     treeWrap.style.setProperty("--px",x+"px");
     treeWrap.style.setProperty("--py",y+"px");
   });
+
+  if(!supabase){
+    setStatus("Cloud setup pending · configure supabase-config.js to connect the gallery.",true);
+    updateAdminUi();
+  }else{
+    supabase.auth.getSession().then(({data})=>{
+      session=data.session;
+      updateAdminUi();
+      loadGallery();
+    }).catch(error=>{
+      console.error(error);
+      setStatus("Could not connect to the cloud gallery.",true);
+    });
+    supabase.auth.onAuthStateChange((_event,nextSession)=>{
+      session=nextSession;
+      updateAdminUi();
+    });
+  }
   updateCount();
 })();
 </script>
